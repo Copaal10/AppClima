@@ -1,0 +1,64 @@
+🌤️ WeatherApp Pro v1.0
+Esta es una aplicación de consola profesional escrita en Python que permite obtener datos meteorológicos en tiempo real para cualquier ciudad del mundo. Utiliza las APIs de Open-Meteo (Geocodificación y Pronóstico) para entregar información precisa sobre temperatura, velocidad del viento y si actualmente es de día o de noche.
+
+📋 Características
+Geocodificación Dinámica: Convierte nombres de ciudades en coordenadas (latitud/longitud) automáticamente para encontrar la ubicación exacta.
+Manejo Robusto de Errores:
+Validación de entradas vacías.
+Gestión de Timeouts (límite de 5 segundos).
+Manejo de errores de conexión (RequestException) y ciudades no encontradas.
+Salida elegante con Ctrl+C (KeyboardInterrupt).
+Interfaz CLI Amigable: Bucle interactivo con formato limpio, emojis y comandos para salir.
+Tipado Estático: Implementación utilizando typing (Dict, Optional, Tuple) para mayor claridad y mantenimiento del código.
+🛠️ Prerrequisitos
+Antes de ejecutar este proyecto, asegúrate de tener instalado:
+
+Python 3.7+
+Librería Requests
+🚀 Instalación
+Clona o descarga este repositorio.
+Instala la dependencia necesaria usando pip:
+pip install requests
+💻 Uso
+Para iniciar la aplicación, ejecuta el script principal desde tu terminal. Asumiremos que el archivo se llama weather_app.py:
+
+bash
+
+python weather_app.py
+Una vez iniciada la aplicación:
+
+Escribe el nombre de una ciudad cuando se te solicite (ej. "Madrid", "Tokyo", "New York").
+Presiona Enter para ver los resultados.
+Para salir del programa, escribe salir, exit, q o presiona Ctrl+C.
+📸 Ejemplo de Uso
+text
+
+--- 🌤️ WeatherApp Pro v1.0 ---
+Usa Ctrl+C para salir o escribe 'salir'.
+
+🏙️ Ciudad: Bogotá
+✅ Bogotá 🌙 | 🌡️ 14.5°C | 💨 5.2 km/h
+
+🏙️ Ciudad: Paris
+✅ Paris ☀️ | 🌡️ 18.0°C | 💨 12.0 km/h
+
+🏙️ Ciudad: CiudadFalsa123
+❌ No se encontraron coordenadas para 'CiudadFalsa123' o entrada vacía.
+
+🏙️ Ciudad: salir
+👋 Saliendo...
+🔧 Estructura del Código
+El proyecto sigue una arquitectura modular para facilitar las pruebas y el mantenimiento:
+
+get_coordinates(city): Función auxiliar encargada de consultar la API de geocodificación de Open-Meteo para obtener (lat, lon).
+fetch_weather_data(lat, lon): Consulta los datos meteorológicos actuales basándose puramente en coordenadas.
+get_weather(city): Función orquestadora que integra la geocodificación y la obtención del clima, centralizando el manejo de errores y el formateo de la respuesta.
+run_cli(): Maneja el bucle de entrada/salida de la consola y la interacción con el usuario.
+🔌 Dependencias Externas
+Este proyecto utiliza gratuitamente la API de Open-Meteo:
+
+Geocoding API: https://geocoding-api.open-meteo.com/v1/search
+Weather API: https://api.open-meteo.com/v1/forecast
+No se requiere clave de API (API Key) para su uso.
+
+Desarrollado como parte de la formación en Ingeniería de Software con IA.

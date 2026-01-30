@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeatherApp Pro - Dashboard</title>
+    <!-- Incluir Chart.js (Librería Profesional de Gráficos) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        input {
+            padding: 12px;
+            width: 70%;
+            border-radius: 5px;
+            border: none;
+            margin-right: 10px;
+        }
+        button {
+            background-color: #00d2ff;
+            color: #1e3c72;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover { background-color: #00a8cc; }
+        
+        /* Sección Clima Actual */
+        .current-weather {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 20px;
+        }
+        .big-temp { font-size: 60px; font-weight: bold; }
+        .icon { font-size: 50px; }
+        
+        /* Sección Gráfica */
+        .chart-container {
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        .error { color: #ff6b6b; text-align: center; font-weight: bold; margin-bottom: 20px;}
+        h2 { text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🌤️ WeatherApp Pro Analytics</h1>
+        
+        <form method="POST" style="margin-bottom: 30px; display: flex;">
+            <input type="text" name="city" placeholder="Ingrese ciudad (Ej: London, Tokyo)" required>
+            <button type="submit">Analizar Clima</button>
+        </form>
+
+        {% if error %}
+            <div class="error">❌ {{ error }}</div>
+        {% endif %}
+
+        {% if weather_data %}
+            <!-- Panel Superior: Resumen Actual -->
+            <div class="current-weather">
+                <div>
+                    <h2>{{ weather_data.city }}</h2>
+                    <div class="big-temp">{{ weather_data.current.temp }}°C</div>
+                    <p>💨 Viento: {{ weather_data.current.wind }} km/h</p>
+                </div>
+                <div class="icon">
+                    {% if weather_data.current.is_day %} ☀️ {% else %} 🌙 {% endif %}
+                </div>
+            </div>
+
+            <!-- Panel Inferior: Gráfica Profesional (Solo si hay datos de pronóstico) -->
+            {% if weather_data.forecast %}
+                <h3>📊 Tendencia 7 Días</h3>
+                <div class="chart-container">
+                    <canvas id="weatherChart"></canvas>
+                </div>
+
+                <!-- Script para dibujar el gráfico usando Chart.js -->
+                <script>
+                    // Pasamos los datos de Python (Jinja2) a JavaScript usando tojson | safe
+                    const dates = {{ weather_data.forecast.dates | tojson | safe }};
+                    const maxTemps = {{ weather_data.forecast.max_temps | tojson | safe }};
+                    const minTemps = {{ weather_data.forecast.min_temps | tojson | safe }};
+
+                    const ctx = document.getElementById('weatherChart').getContext('2d');
+                    new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: dates,
+                            datasets: [
+                                {
+                                    label: 'Máxima (°C)',
+                                    data: maxTemps,
+                                    borderColor: '#ff6b6b',
+                                    backgroundColor: 'rgba(255, 107, 107, 0.2)',
+                                    borderWidth: 2,
+                                    tension: 0.4, // Curvas suaves
+                                    fill: true
+                                },
+                                {
+                                    label: 'Mínima (°C)',
+                                    data: minTemps,
+                                    borderColor: '#00d2ff',
+                                    backgroundColor: 'rgba(0, 210, 255, 0.2)',
+                                    borderWidth: 2,
+                                    tension: 0.4,
+                                    fill: true
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            scales: {
+                                y: {
+                                    grid: { color: 'rgba(255,255,255,0.1)' },
+                                    ticks: { color: 'white' }
+                                },
+                                x: {
+                                    grid: { display: false },
+                                    ticks: { color: 'white' }
+                                }
+                            },
+                            plugins: {
+                                legend: { labels: { color: 'white' } }
+                            }
+                        }
+                    });
+                </script>
+            {% endif %}
+        {% endif %}
+    </div>
+
+</body>
+</html>
